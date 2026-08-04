@@ -1,18 +1,360 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Digital Clock</title>
-    <link rel="stylesheet" href="style.css">
+    <title>辦公室飲料代訂系統</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+            background: #eef4fb;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .input-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-item label {
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        input, select, button {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        button.add-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            grid-column: 1 / -1;
+            transition: background 0.2s;
+        }
+
+        button.add-btn:hover {
+            background-color: #003d80;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #444;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .delete-btn:hover {
+            background-color: #bd2130;
+        }
+
+        .summary {
+            margin-top: 25px;
+            text-align: right;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #222;
+            padding-top: 15px;
+            border-top: 2px solid var(--primary-color);
+        }
+    </style>
 </head>
 <body>
-    <div class="container">
-        <div class="clock">
-            <div class="time" id="time">00:00:00</div>
-            <div class="date" id="date">Monday, January 1, 2024</div>
+
+<div class="container">
+    <h1>🧋 辦公室飲料點餐登記</h1>
+
+    <!-- 輸入區域 -->
+    <div class="form-group">
+        <div class="input-item">
+            <label for="userName">訂購人姓名</label>
+            <input type="text" id="userName" placeholder="請輸入姓名">
         </div>
+        
+        <div class="input-item">
+            <label for="drinkSelect">選擇飲料</label>
+            <select id="drinkSelect">
+                <option value="">-- 請選擇 --</option>
+            </select>
+        </div>
+
+        <div class="input-item">
+            <label for="sizeSelect">容量</label>
+            <select id="sizeSelect">
+                <option value="M">中杯 (M)</option>
+                <option value="L">大杯 (L)</option>
+            </select>
+        </div>
+
+        <div class="input-item">
+            <label for="sweetness">甜度</label>
+            <select id="sweetness">
+                <option value="正常糖">正常糖 (10分)</option>
+                <option value="少糖">少糖 (7分)</option>
+                <option value="半糖">半糖 (5分)</option>
+                <option value="微糖">微糖 (3分)</option>
+                <option value="無糖">無糖 (0分)</option>
+            </select>
+        </div>
+
+        <div class="input-item">
+            <label for="ice">冰塊</label>
+            <select id="ice">
+                <option value="正常冰">正常冰</option>
+                <option value="少冰">少冰</option>
+                <option value="微冰">微冰</option>
+                <option value="去冰">去冰</option>
+                <option value="溫/熱">溫/熱</option>
+            </select>
+        </div>
+
+        <div class="input-item">
+            <label for="quantity">數量</label>
+            <input type="number" id="quantity" value="1" min="1">
+        </div>
+
+        <button class="add-btn" onclick="addOrder()">加入訂單</button>
     </div>
-    <script src="script.js"></script>
+
+    <!-- 訂單列表 -->
+    <table>
+        <thead>
+            <tr>
+                <th>姓名</th>
+                <th>品項</th>
+                <th>容量/規格</th>
+                <th>單價</th>
+                <th>數量</th>
+                <th>小計</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody id="orderList">
+            <!-- 動態加入訂單內容 -->
+        </tbody>
+    </table>
+
+    <!-- 金額總計 -->
+    <div class="summary">
+        總計應付金額：$<span id="totalAmount">0</span> 元
+    </div>
+</div>
+
+<script>
+    // 根據菜單圖片建立資料庫 (M: 中杯價格, L: 大杯價格)
+    const menuData = [
+        // 找好茶
+        { name: "茉莉綠茶/阿薩姆紅茶", m: 30, l: 35 },
+        { name: "四季春青茶", m: 30, l: 35 },
+        { name: "黃金烏龍", m: 30, l: 35 },
+        { name: "椰果紅/綠", m: 35, l: 45 },
+        { name: "波霸紅/綠", m: 35, l: 45 },
+        { name: "燕麥紅/綠/青", m: 35, l: 45 },
+        { name: "微檸檬紅/青", m: 35, l: 45 },
+        { name: "檸檬綠/青", m: 40, l: 55 },
+        { name: "梅の綠", m: 40, l: 55 },
+        { name: "8冰綠/情人茶", m: 40, l: 55 },
+        { name: "柚子紅/綠/青/烏", m: 40, l: 55 },
+        { name: "旺來紅/青", m: 40, l: 55 },
+        { name: "冰淇淋紅茶", m: 40, l: 55 },
+        { name: "多多綠/紅", m: 40, l: 55 },
+        { name: "多多檸檬綠", m: 50, l: 65 },
+
+        // 找奶茶
+        { name: "奶茶", m: 40, l: 55 },
+        { name: "奶綠", m: 40, l: 55 },
+        { name: "烏龍奶", m: 40, l: 55 },
+        { name: "椰果奶茶", m: 40, l: 55 },
+        { name: "珍珠奶茶", m: 40, l: 55 },
+        { name: "波霸奶茶", m: 40, l: 55 },
+        { name: "燕麥奶茶/奶青", m: 40, l: 55 },
+        { name: "燕麥烏龍奶", m: 40, l: 55 },
+        { name: "布丁奶茶", m: 50, l: 65 },
+        { name: "冰淇淋奶茶", m: 50, l: 65 },
+        { name: "紅茶瑪奇朵", m: 40, l: 55 },
+        { name: "青茶瑪奇朵", m: 40, l: 55 },
+        { name: "阿華田", m: 45, l: 60 },
+        { name: "燕麥阿華田", m: 45, l: 60 },
+        { name: "可可芭蕾", m: 50, l: 65 },
+
+        // 找拿鐵
+        { name: "紅茶拿鐵", m: 50, l: 65 },
+        { name: "綠茶拿鐵", m: 50, l: 65 },
+        { name: "烏龍拿鐵", m: 50, l: 65 },
+        { name: "珍珠紅茶拿鐵", m: 50, l: 65 },
+        { name: "波霸紅茶拿鐵", m: 50, l: 65 },
+        { name: "燕麥紅茶拿鐵", m: 50, l: 65 },
+        { name: "布丁紅茶拿鐵", m: 55, l: 75 },
+        { name: "冰淇淋紅茶拿鐵", m: 55, l: 75 },
+        { name: "阿華田拿鐵", m: 55, l: 75 },
+        { name: "燕麥阿華田拿鐵", m: 55, l: 75 },
+        { name: "可可芭蕾拿鐵", m: 55, l: 75 },
+
+        // 找新鮮
+        { name: "柚子茶", m: 40, l: 55 },
+        { name: "8冰茶", m: 40, l: 55 },
+        { name: "檸檬汁", m: 50, l: 65 },
+        { name: "金桔檸檬", m: 50, l: 65 },
+        { name: "檸檬梅汁", m: 50, l: 65 },
+        { name: "檸檬多多", m: 55, l: 75 },
+
+        // 季節限定
+        { name: "蜂蜜紅/綠", m: 40, l: 55 },
+        { name: "蜂蜜奶茶", m: 50, l: 65 },
+        { name: "鮮柚綠/葡萄柚汁", m: 50, l: 65 },
+        { name: "葡萄柚蜜", m: 55, l: 75 },
+        { name: "葡萄柚多多", m: 55, l: 75 },
+        { name: "檸檬蜜", m: 55, l: 75 },
+        { name: "金桔檸檬蜜", m: 55, l: 75 }
+    ];
+
+    let orders = [];
+
+    // 初始化選單
+    window.onload = function() {
+        const select = document.getElementById('drinkSelect');
+        menuData.forEach((item, index) => {
+            let opt = document.createElement('option');
+            opt.value = index;
+            opt.textContent = `${item.name} (M:$${item.m} / L:$${item.l})`;
+            select.appendChild(opt);
+        });
+    };
+
+    // 新增訂單
+    function addOrder() {
+        const name = document.getElementById('userName').value.trim();
+        const drinkIndex = document.getElementById('drinkSelect').value;
+        const size = document.getElementById('sizeSelect').value;
+        const sweetness = document.getElementById('sweetness').value;
+        const ice = document.getElementById('ice').value;
+        const qty = parseInt(document.getElementById('quantity').value);
+
+        if (!name) {
+            alert("請輸入姓名！");
+            return;
+        }
+        if (drinkIndex === "") {
+            alert("請選擇飲料品項！");
+            return;
+        }
+        if (isNaN(qty) || qty < 1) {
+            alert("請輸入正確的數量！");
+            return;
+        }
+
+        const drinkObj = menuData[drinkIndex];
+        const price = size === 'M' ? drinkObj.m : drinkObj.l;
+        const subtotal = price * qty;
+
+        const orderItem = {
+            id: Date.now(),
+            name: name,
+            drinkName: drinkObj.name,
+            size: size,
+            spec: `${sweetness}/${ice}`,
+            price: price,
+            qty: qty,
+            subtotal: subtotal
+        };
+
+        orders.push(orderItem);
+        renderOrders();
+
+        // 清空部分輸入（保留姓名方便同一個人連續點）
+        document.getElementById('quantity').value = 1;
+    }
+
+    // 刪除單筆訂單
+    function deleteOrder(id) {
+        orders = orders.filter(item => item.id !== id);
+        renderOrders();
+    }
+
+    // 渲染表格與計算總金額
+    function renderOrders() {
+        const tbody = document.getElementById('orderList');
+        tbody.innerHTML = '';
+        let total = 0;
+
+        orders.forEach(item => {
+            total += item.subtotal;
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${item.name}</strong></td>
+                <td>${item.drinkName}</td>
+                <td>${item.size} (${item.spec})</td>
+                <td>$${item.price}</td>
+                <td>${item.qty}</td>
+                <td>$${item.subtotal}</td>
+                <td><button class="delete-btn" onclick="deleteOrder(${item.id})">刪除</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('totalAmount').textContent = total;
+    }
+</script>
+
 </body>
 </html>
